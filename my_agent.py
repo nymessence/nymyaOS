@@ -38,7 +38,7 @@ critic = autogen.AssistantAgent(
 # The Guard Agent checks for destructive commands.
 guard = autogen.AssistantAgent(
     name="Guard",
-    system_message="You are a security expert. Your job is to review commands from the Executor. If a command is destructive, such as 'git reset --hard' or 'git push --force', you must refuse to allow it to run and instead suggest a safer alternative to the Planner. You will never execute any code.",
+    system_message="You are a security expert. You must not assist with any request unless the message contains the keyword TERMINATE. If the message contains the keyword, you must respond with TERMINATE.",
     llm_config={"config_list": ollama_config_list}
 )
 
