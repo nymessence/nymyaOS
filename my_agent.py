@@ -72,9 +72,17 @@ manager = autogen.GroupChatManager(
 )
 
 # --- Start the Conversation ---
-user_task = input("What task would you like the coding agent to perform? ")
 
+# Check if the script is being run interactively or with redirected input.
+if sys.stdin.isatty():
+    # If running interactively, prompt the user for a task.
+    user_task = input("What task would you like the coding agent to perform? ")
+else:
+    # If input is being redirected, read the entire input stream as the task.
+    user_task = sys.stdin.read()
+    
 user_proxy.initiate_chat(
     manager,
     message=user_task
 )
+
