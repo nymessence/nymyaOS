@@ -80,9 +80,8 @@ if sys.stdin.isatty():
 else:
     # If input is being redirected, read the entire input stream as the task.
     user_task = sys.stdin.read()
-    
+
 user_proxy.initiate_chat(
     manager,
     message=user_task
 )
-

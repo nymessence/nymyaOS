@@ -1,11 +1,8 @@
-FROM riscv64/ubuntu:22.04
+FROM ubuntu:22.04
 
-# Set environment to avoid interactive prompts
-ENV DEBIAN_FRONTEND=noninteractive
-ENV CONCURRENCY=$(nproc)
-
-# Install build dependencies
+# Install qemu for riscv64 emulation
 RUN apt-get update && apt-get install -y \
+    qemu-user-static \
     build-essential \
     gcc-riscv64-linux-gnu \
     git \
@@ -18,7 +15,12 @@ RUN apt-get update && apt-get install -y \
     flex \
     bison \
     libelf-dev \
+    bc \
     && rm -rf /var/lib/apt/lists/*
+
+# Set environment to avoid interactive prompts
+ENV DEBIAN_FRONTEND=noninteractive
+ENV CONCURRENCY=$(nproc)
 
 # Set working directory
 WORKDIR /nymyaOS

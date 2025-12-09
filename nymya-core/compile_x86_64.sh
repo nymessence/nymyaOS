@@ -1,29 +1,39 @@
 #!/bin/bash
 set -euo pipefail
 
-# This script is run inside a Docker container by cross_compile.sh
-# It assumes the nymya-core directory is mounted at /nymyaOS and the
-# kernel source for the target architecture is at /kernel-src
+# This script compiles the nymya-core for x86_64
+echo "🚀 Starting build for x86_64..."
 
-ARCH="x86_64"
-CROSS_COMPILE="x86_64-linux-gnu-"
-DEB_ARCH="amd64"
-KERNEL_SRC_DIR="/kernel-src"
-KERNEL_OUT_DIR="/build/kernel-x86_64"
+# Create necessary directories
+mkdir -p kernel_build_x86_64
 
-echo "🚀 Starting build for ${ARCH}..."
+# Ensure kernel source is properly configured
+if [ -d "/kernel-src" ]; then
+    cd /kernel-src
+    make mrproper
+    make x86_64_defconfig
+    sed -i 's/CONFIG_RETPOLINE=y/# CONFIG_RETPOLINE is not set/' .config
+    make olddefconfig
+    make modules_prepare
+fi
 
-# Prepare kernel headers
-echo "🔧 Preparing kernel headers..."
-cd "${KERNEL_SRC_DIR}"
-make mrproper
-make O="${KERNEL_OUT_DIR}" ARCH="${ARCH}" defconfig
-make O="${KERNEL_OUT_DIR}" ARCH="${ARCH}" modules_prepare
+# Build the userland library
+echo "🔨 Building userland library..."
+make -C /nymyaOS/nymya-core userland PKG_ARCH=amd64
 
 # Build the kernel module
 echo "🔨 Building kernel module..."
 cd /nymyaOS/nymya-core
-make kernel PKG_ARCH=${DEB_ARCH}
-make -C "${KERNEL_OUT_DIR}" M="$(pwd)/kernel_syscalls/${DEB_ARCH}" ARCH="${ARCH}" modules
+make kernel PKG_ARCH=amd64
 
-echo "✅ Build completed for ${ARCH}."
+# Build the kernel module with the kernel build system
+if [ -d "/kernel-src" ]; then
+    cd kernel_build_x86_64
+    make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/amd64 ARCH=x86_64 CROSS_COMPILE=x86_64-linux-gnu- modules
+fi
+
+# Create .deb package
+echo "📦 Creating .deb package for x86_64..."
+make -C /nymyaOS/nymya-core deb-userland VERSION=0.1.0 PKG_ARCH=amd64 DESCRIPTION="NymyaOS Core SDK" MAINTAINER="NymyaOS Team"
+
+echo "✅ Build completed for x86_64."
