@@ -1,0 +1,11 @@
+ @--- @kernel @syscall read
+ @io @arm64
+
+// Syscall: read - read from a file descriptor
+// Signature: fn sys_read(fd: int, buf: ptr, count: size_t) -> ssize_t
+// Returns: number of bytes read on success, -1 on error
+
+func sys_read(fd: Int, buf: Ptr, count: SizeT) -> SSsizeT {
+    // Placeholder implementation - in real kernel this would interface with file operations
+    return -1  // -1 indicates error/EOF in this placeholder
+}
