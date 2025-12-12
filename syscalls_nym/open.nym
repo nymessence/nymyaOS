@@ -1,0 +1,6 @@
+ @--- @kernel @syscall open
+ @fs @io @arm64
+
+func sys_open(path: String, flags: Int) -> Int {
+    return -1
+}
