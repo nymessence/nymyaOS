@@ -1,0 +1,11 @@
+ @--- @kernel @syscall close
+ @io @arm64
+
+// Syscall: close - close a file descriptor
+// Signature: fn sys_close(fd: int) -> int
+// Returns: 0 on success, -1 on error
+
+func sys_close(fd: Int) -> Int {
+    // Placeholder implementation - in real kernel this would release file resources
+    return 0  // Success in this placeholder
+}
