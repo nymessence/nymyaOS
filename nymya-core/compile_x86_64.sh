@@ -7,16 +7,6 @@ echo "🚀 Starting build for x86_64..."
 # Create necessary directories
 mkdir -p kernel_build_x86_64
 
-# Ensure kernel source is properly configured
-if [ -d "/kernel-src" ]; then
-    cd /kernel-src
-    make mrproper
-    make defconfig
-    sed -i 's/CONFIG_RETPOLINE=y/# CONFIG_RETPOLINE is not set/' .config
-    make olddefconfig
-    make modules_prepare
-fi
-
 # Build the userland library
 echo "🔨 Building userland library..."
 make -C /nymyaOS/nymya-core userland PKG_ARCH=amd64
@@ -26,8 +16,18 @@ echo "🔨 Building kernel module..."
 cd /nymyaOS/nymya-core
 make kernel PKG_ARCH=amd64
 
-# Build the kernel module with the kernel build system
+# Ensure kernel source is properly configured and build the kernel module
 if [ -d "/kernel-src" ]; then
+    cd /kernel-src
+    # Clean any previous configuration thoroughly
+    make ARCH=x86_64 distclean 2>/dev/null || make mrproper
+    # Configure for x86_64 specifically
+    make ARCH=x86_64 x86_64_defconfig
+    sed -i 's/CONFIG_RETPOLINE=y/# CONFIG_RETPOLINE is not set/' .config
+    make ARCH=x86_64 olddefconfig
+    make ARCH=x86_64 modules_prepare
+
+    # Build the kernel module with the kernel build system
     cd kernel_build_x86_64
     make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/amd64 ARCH=x86_64 CROSS_COMPILE=x86_64-linux-gnu- modules
 fi
