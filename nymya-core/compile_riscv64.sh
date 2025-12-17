@@ -18,8 +18,12 @@ make kernel PKG_ARCH=riscv64
 
 # Ensure kernel source is properly configured and build the kernel module
 if [ -d "/kernel-src" ]; then
+    # Clean kernel source to ensure it's not contaminated by other architectures
+    cd /kernel-src
+    make mrproper
+
     # Use out-of-tree build to avoid conflicts with other architectures
-    cd kernel_build_riscv64
+    cd /nymyaOS/nymya-core/kernel_build_riscv64
     # Configure the kernel in the build directory, not in the source
     make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_riscv64 ARCH=riscv64 defconfig
     make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_riscv64 ARCH=riscv64 olddefconfig

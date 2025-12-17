@@ -18,8 +18,12 @@ make kernel PKG_ARCH=amd64
 
 # Ensure kernel source is properly configured and build the kernel module
 if [ -d "/kernel-src" ]; then
+    # Clean kernel source to ensure it's not contaminated by other architectures
+    cd /kernel-src
+    make mrproper
+
     # Use out-of-tree build to avoid conflicts with other architectures
-    cd kernel_build_x86_64
+    cd /nymyaOS/nymya-core/kernel_build_x86_64
     # Configure the kernel in the build directory, not in the source
     make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_x86_64 ARCH=x86_64 x86_64_defconfig
     sed -i 's/CONFIG_RETPOLINE=y/# CONFIG_RETPOLINE is not set/' .config
