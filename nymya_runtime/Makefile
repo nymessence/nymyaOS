@@ -2,7 +2,8 @@
 
 include ../version.conf
 
-CC           = gcc
+# Allow CC to be overridden for cross-compilation (as dpkg-buildpackage does)
+CC           ?= gcc
 CFLAGS       = -Wall -O2 -fPIC
 LDFLAGS      = -shared
 
@@ -40,3 +41,7 @@ install: all
 
 clean:
 	rm -rf $(OBJ_DIR) $(LIB_FILE)
+
+# Ensure the package builds from a clean state
+override_dh_auto_clean:
+	$(MAKE) clean
