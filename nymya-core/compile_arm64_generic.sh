@@ -20,9 +20,13 @@ make kernel PKG_ARCH=arm64
 if [ -d "/kernel-src" ]; then
     # Clean kernel source to ensure it's not contaminated by other architectures
     cd /kernel-src
-    # Remove any configuration files that may contain architecture-specific settings
+    # Since the kernel build system remembers the previous ARCH used to configure,
+    # we need to clean with the same ARCH first, then clean again
+    # Try cleaning with x86_64 ARCH first (the expected previous one) then with the target ARCH
+    make ARCH=x86_64 mrproper 2>/dev/null || true  # Clean any potential x86_64 artifacts
+    # Remove any remaining configuration files
     rm -f .config .config.old
-    make mrproper
+    make ARCH=arm64 mrproper  # Clean properly for ARM64
 
     # Use out-of-tree build to avoid conflicts with other architectures
     cd /nymyaOS/nymya-core/kernel_build_arm64
