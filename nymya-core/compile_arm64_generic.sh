@@ -20,6 +20,8 @@ make kernel PKG_ARCH=arm64
 if [ -d "/kernel-src" ]; then
     # Clean kernel source to ensure it's not contaminated by other architectures
     cd /kernel-src
+    # Remove any configuration files that may contain architecture-specific settings
+    rm -f .config .config.old
     make mrproper
 
     # Use out-of-tree build to avoid conflicts with other architectures
