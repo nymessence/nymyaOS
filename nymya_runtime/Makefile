@@ -7,8 +7,8 @@ CC           ?= gcc
 CFLAGS       = -Wall -O2 -fPIC
 LDFLAGS      = -shared
 
-# Where to find the core header
-INCLUDE_DIR  = ../nymya-core/*.h
+# Where to find the core header (avoid kernel dependencies)
+INCLUDE_DIR  = ../nymya-core
 
 SRC_DIR      = .
 OBJ_DIR      = build
@@ -45,3 +45,7 @@ clean:
 # Ensure the package builds from a clean state
 override_dh_auto_clean:
 	$(MAKE) clean
+
+# Prevent kernel build system from being invoked during packaging
+override_dh_auto_build:
+	$(MAKE) all
