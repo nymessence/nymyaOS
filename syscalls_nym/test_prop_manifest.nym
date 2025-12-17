@@ -1,0 +1,12 @@
+ @--- @kernel @syscall test_property
+ @io @arm64
+
+import crystal
+import constants
+
+# Test property access functionality  
+var list = []
+list.append(42)
+var len = list.length
+crystal.manifest("Length: " + std::to_string(len))
+

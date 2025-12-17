@@ -1,0 +1,9 @@
+ @--- @kernel @syscall test_property
+ @io @arm64
+
+import constants
+
+# Test property access functionality  
+var list = []
+var len = list.length
+

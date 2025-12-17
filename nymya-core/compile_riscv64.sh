@@ -28,7 +28,7 @@ make kernel PKG_ARCH=riscv64
 # Build the kernel module with the kernel build system
 if [ -d "/kernel-src" ]; then
     cd kernel_build_riscv64
-    make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/riscv64 ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- modules
+    make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/riscv64 ARCH=riscv64 CROSS_COMPILE=riscv64-linux-gnu- modules
 fi
 
 # Create .deb package

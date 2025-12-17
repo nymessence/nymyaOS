@@ -11,7 +11,7 @@ mkdir -p kernel_build_x86_64
 if [ -d "/kernel-src" ]; then
     cd /kernel-src
     make mrproper
-    make x86_64_defconfig
+    make defconfig
     sed -i 's/CONFIG_RETPOLINE=y/# CONFIG_RETPOLINE is not set/' .config
     make olddefconfig
     make modules_prepare
