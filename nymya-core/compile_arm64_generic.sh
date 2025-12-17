@@ -18,17 +18,15 @@ make kernel PKG_ARCH=arm64
 
 # Ensure kernel source is properly configured and build the kernel module
 if [ -d "/kernel-src" ]; then
-    cd /kernel-src
-    # Clean any previous configuration thoroughly
-    make ARCH=arm64 distclean 2>/dev/null || make mrproper
-    # Configure for arm64 specifically
-    make ARCH=arm64 defconfig
-    make ARCH=arm64 olddefconfig
-    make ARCH=arm64 modules_prepare
-
-    # Build the kernel module with the kernel build system
+    # Use out-of-tree build to avoid conflicts with other architectures
     cd kernel_build_arm64
-    make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/arm64 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
+    # Configure the kernel in the build directory, not in the source
+    make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_arm64 ARCH=arm64 defconfig
+    make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_arm64 ARCH=arm64 olddefconfig
+    make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_arm64 ARCH=arm64 modules_prepare
+
+    # Build the kernel module with the kernel build system using out-of-tree build
+    make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/arm64 O=/nymyaOS/nymya-core/kernel_build_arm64 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
 fi
 
 # Create .deb package

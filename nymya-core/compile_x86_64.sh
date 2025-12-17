@@ -18,18 +18,16 @@ make kernel PKG_ARCH=amd64
 
 # Ensure kernel source is properly configured and build the kernel module
 if [ -d "/kernel-src" ]; then
-    cd /kernel-src
-    # Clean any previous configuration thoroughly
-    make ARCH=x86_64 distclean 2>/dev/null || make mrproper
-    # Configure for x86_64 specifically
-    make ARCH=x86_64 x86_64_defconfig
-    sed -i 's/CONFIG_RETPOLINE=y/# CONFIG_RETPOLINE is not set/' .config
-    make ARCH=x86_64 olddefconfig
-    make ARCH=x86_64 modules_prepare
-
-    # Build the kernel module with the kernel build system
+    # Use out-of-tree build to avoid conflicts with other architectures
     cd kernel_build_x86_64
-    make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/amd64 ARCH=x86_64 CROSS_COMPILE=x86_64-linux-gnu- modules
+    # Configure the kernel in the build directory, not in the source
+    make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_x86_64 ARCH=x86_64 x86_64_defconfig
+    sed -i 's/CONFIG_RETPOLINE=y/# CONFIG_RETPOLINE is not set/' .config
+    make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_x86_64 ARCH=x86_64 olddefconfig
+    make -C /kernel-src O=/nymyaOS/nymya-core/kernel_build_x86_64 ARCH=x86_64 modules_prepare
+
+    # Build the kernel module with the kernel build system using out-of-tree build
+    make -C /kernel-src M=/nymyaOS/nymya-core/kernel_syscalls/amd64 O=/nymyaOS/nymya-core/kernel_build_x86_64 ARCH=x86_64 CROSS_COMPILE=x86_64-linux-gnu- modules
 fi
 
 # Create .deb package
